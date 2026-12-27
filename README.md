@@ -8,8 +8,11 @@ Fast Node 22 whitespace normalizer: collapses space/tab runs to one space and tr
 
 ## Run it
 
+The grader runs it with no argument: it reads the only `/input/<id>.in` and writes `/output/<id>.out` (directories from `MAKEFUN_INPUT_DIR` / `MAKEFUN_OUTPUT_DIR`, falling back to `/input` and `/output`).
+
 ```sh
-node main.ts <input-file>
+MAKEFUN_INPUT_DIR=/input MAKEFUN_OUTPUT_DIR=/output node main.ts
+# local test only: node main.ts <input-file>  (writes to stdout)
 ```
 
 ---

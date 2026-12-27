@@ -1,10 +1,27 @@
 // Whitespace Squeezer: collapse space/tab runs to one space, trim each line,
-// preserve LF structure exactly. In-place byte pass over the file Buffer;
-// long word/blank runs are block-copied, dense text uses a plain byte loop.
-// The choice is made from delimiter density in a leading sample.
-import { readFileSync, writeSync } from "node:fs";
+// preserve LF structure exactly. In-place byte pass over the file Buffer.
+// Long word/blank runs are block-copied, dense text uses a plain byte loop;
+// the choice is made from delimiter density in a leading sample.
+// Grader contract (kit RULES.txt): run with no argument; read the only
+// /input/<id>.in and write /output/<id>.out with the same id. The dirs come
+// from MAKEFUN_INPUT_DIR / MAKEFUN_OUTPUT_DIR, falling back to /input and
+// /output. Stdout is not the answer. An explicit file argument instead
+// writes to stdout, for local testing only; the grader passes none.
+import { readFileSync, readdirSync, writeFileSync, writeSync } from "node:fs";
+import { join } from "node:path";
 
-const buf = readFileSync(process.argv[2]);
+const arg = process.argv[2];
+let buf: Buffer;
+let outPath: string | null = null;
+if (arg) {
+  buf = readFileSync(arg);
+} else {
+  const inDir = process.env.MAKEFUN_INPUT_DIR || "/input";
+  const outDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
+  const name = readdirSync(inDir).find((f) => f.endsWith(".in")) as string;
+  buf = readFileSync(join(inDir, name));
+  outPath = join(outDir, name.slice(0, -3) + ".out");
+}
 const n = buf.length;
 let w = 0;
 
@@ -83,4 +100,9 @@ if (n >= 1048576) {
 } else {
   bytePass();
 }
-if (w > 0) writeSync(1, buf, 0, w);
+if (outPath) {
+  // Always write, even when w is 0: an empty input needs an empty .out.
+  writeFileSync(outPath, buf.subarray(0, w));
+} else if (w > 0) {
+  writeSync(1, buf, 0, w);
+}
