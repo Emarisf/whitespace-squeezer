@@ -9,7 +9,7 @@ Fast Node 22 whitespace normalizer: collapses space/tab runs to one space and tr
 ## Run it
 
 ```sh
-node main.mjs <input-file>
+node main.ts <input-file>
 ```
 
 ---
